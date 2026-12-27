@@ -1,0 +1,33 @@
+
+spring:
+  application:
+    name: MarketHub
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/markethub}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        type:
+          preferred_enum_jdbc_type: VARCHAR
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    minutes: ${JWT_MINUTES:60}
+
+  admin:
+    email: ${ADMIN_EMAIL:admin@markethub.local}
+    password: ${ADMIN_PASSWORD:}
+
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}

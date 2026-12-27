@@ -1,0 +1,513 @@
+{
+  "info": {
+    "name": "MarketHub API",
+    "description": "Complete multi-vendor e-commerce backend collection organized into 13 modules. Set adminPassword in Collection Variables before running (never commit real secrets).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminEmail", "value": "admin@markethub.local" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "sellerToken", "value": "" },
+    { "key": "seller2Token", "value": "" },
+    { "key": "sellerId", "value": "" },
+    { "key": "seller2Id", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "product2Id", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "sellerOrderId", "value": "" },
+    { "key": "shipmentId", "value": "" },
+    { "key": "reviewId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('DB UP', () => pm.expect(pm.response.json().database).to.eql('UP'));"] } }]
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('adminToken', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "Register Seller 1 (Ravi)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Ravi\",\"email\":\"ravi@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }]
+        },
+        {
+          "name": "Login Seller 1 (Ravi)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"ravi@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('sellerToken', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "Register Seller 2 (Meera)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Meera\",\"email\":\"meera@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }]
+        },
+        {
+          "name": "Login Seller 2 (Meera)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"meera@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('seller2Token', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "Register Customer (Asha)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Asha\",\"email\":\"asha@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }]
+        },
+        {
+          "name": "Login Customer (Asha)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"asha@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('customerToken', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "Duplicate Email (Expect 409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Asha\",\"email\":\"asha@example.com\",\"password\":\"SamplePass#123\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }]
+        },
+        {
+          "name": "Wrong Password (Expect 401)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"asha@example.com\",\"password\":\"wrong-password\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "Invalid JWT (Expect 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cart",
+            "header": [{ "key": "Authorization", "value": "Bearer not-a-jwt" }]
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "2. Admin",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "List All Sellers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/sellers", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Approve Seller 1",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/admin/sellers/{{sellerId}}?status=APPROVED", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Approve Seller 2",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/admin/sellers/{{seller2Id}}?status=APPROVED", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "List All Orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/orders", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Customer on Admin API (Expect 403)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403 Forbidden', () => pm.response.to.have.status(403));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "3. Seller",
+      "item": [
+        {
+          "name": "My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Update Profile Name",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/users/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Asha Verma\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Ravi Apply as Seller",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/sellers",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"storeName\":\"Ravi Electronics\",\"description\":\"Keyboards and audio\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('sellerId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Meera Apply as Seller",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/sellers",
+            "header": [{ "key": "Authorization", "value": "Bearer {{seller2Token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"storeName\":\"Meera Gadgets\",\"description\":\"Mice and accessories\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('seller2Id', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Get My Seller Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/sellers/me", "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "4. Categories",
+      "item": [
+        {
+          "name": "Create Category (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Electronics\",\"description\":\"Gadgets and peripherals\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('categoryId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Get Category by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/{{categoryId}}", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Update Category (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Electronics\",\"description\":\"Updated electronics description\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete Missing Category (Expect 404)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/categories/999999", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 Not Found', () => pm.response.to.have.status(404));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "5. Products",
+      "item": [
+        {
+          "name": "Seller 1 Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"categoryId\":{{categoryId}},\"sku\":\"KB-001\",\"name\":\"Mechanical Keyboard\",\"description\":\"RGB tactile switches\",\"price\":2499.00,\"initialStock\":25}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('productId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Seller 2 Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [{ "key": "Authorization", "value": "Bearer {{seller2Token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"categoryId\":{{categoryId}},\"sku\":\"MS-001\",\"name\":\"Wireless Mouse\",\"description\":\"Ergonomic 2.4GHz mouse\",\"price\":899.00,\"initialStock\":25}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('product2Id', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Browse & Filter Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products?categoryId={{categoryId}}&minPrice=500&maxPrice=3000&sortBy=price&direction=desc&page=0&size=10", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Get Product by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Seller 1 My Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/mine?page=0&size=20", "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Seller 1 Update Product",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/products/{{productId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"categoryId\":{{categoryId}},\"name\":\"Mechanical Keyboard Pro\",\"description\":\"Updated description\",\"price\":2499.00,\"active\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "6. Inventory",
+      "item": [
+        {
+          "name": "Get Stock (Seller 1)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/inventory/{{productId}}", "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Update Stock (Seller 1)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/inventory/{{productId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"quantity\":30}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Seller 2 Edits Seller 1 Stock (Expect 404)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/inventory/{{productId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{seller2Token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"quantity\":99}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 Not Found', () => pm.response.to.have.status(404));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "7. Cart",
+      "item": [
+        {
+          "name": "Add Product 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cart/items",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":{{productId}},\"quantity\":1}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Add Product 2",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cart/items",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":{{product2Id}},\"quantity\":2}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Update Quantity",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/cart/items/{{product2Id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"quantity\":2}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "View Cart",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cart", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Clear Cart (Manual)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "8. Checkout",
+      "item": [
+        {
+          "name": "Checkout Multi-Vendor Cart",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"shippingAddress\":\"12 Hingna Road, Nagpur 440016\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('orderId', pm.response.json().id);"] } }]
+        }
+      ]
+    },
+    {
+      "name": "9. Customer Orders",
+      "item": [
+        {
+          "name": "My Orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Get Order by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "10. Seller Orders",
+      "item": [
+        {
+          "name": "Seller 1 Orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/seller", "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('sellerOrderId', pm.response.json()[0].id);"] } }]
+        },
+        {
+          "name": "Cancel Seller Order (Manual)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/orders/seller-orders/{{sellerOrderId}}/cancel", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "11. Payments",
+      "item": [
+        {
+          "name": "Simulate Failed Payment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/payments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":{{orderId}},\"method\":\"CARD\",\"success\":false}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().status).to.eql('FAILED');"] } }]
+        },
+        {
+          "name": "Retry Successful Payment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/payments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"orderId\":{{orderId}},\"method\":\"UPI\",\"success\":true}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().status).to.eql('PAID');"] } }]
+        },
+        {
+          "name": "Get Payment by Order ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/order/{{orderId}}", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "12. Shipments",
+      "item": [
+        {
+          "name": "Dispatch Seller Order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/shipments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"sellerOrderId\":{{sellerOrderId}},\"carrier\":\"BlueDart\",\"trackingNumbers\":[\"BD10001\",\"BD10002\"]}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('shipmentId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Get Shipment by Seller Order ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/shipments/seller-order/{{sellerOrderId}}", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Mark Shipment Delivered",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/api/shipments/{{shipmentId}}/deliver", "header": [{ "key": "Authorization", "value": "Bearer {{sellerToken}}" }] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "13. Reviews",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/reviews",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":{{productId}},\"rating\":5,\"comment\":\"Great keyboard\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('reviewId', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Update Review",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"rating\":4,\"comment\":\"Solid build quality\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "List Product Reviews",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reviews/product/{{productId}}", "header": [] },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Delete Review (Manual)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/reviews/{{reviewId}}", "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }] }
+        }
+      ]
+    }
+  ]
+}

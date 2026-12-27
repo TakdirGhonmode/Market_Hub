@@ -1,0 +1,19 @@
+# Secrets & local env
+.env
+*.local
+set-env.ps1
+
+# Build outputs & dependencies
+target/
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Logs & IDE
+*.log
+startup-error.txt
+.idea/
+*.iml
+.vscode/
+.DS_Store
