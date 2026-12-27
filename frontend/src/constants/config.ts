@@ -3,7 +3,7 @@ export const APP_CONFIG = {
   apiBaseUrl: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, ''),
   currency: import.meta.env.VITE_DEFAULT_CURRENCY || 'INR',
   tokenStorageKey: 'markethub.auth.token',
-  requestTimeoutMs: 15_000,
+  requestTimeoutMs: 60_000,
   defaultPageSize: 12,
   maxPageSize: 100,
 } as const;
