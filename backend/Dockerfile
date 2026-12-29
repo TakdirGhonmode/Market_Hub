@@ -4,12 +4,12 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Cache Maven dependencies separately from source changes
-COPY pom.xml ./
-RUN mvn -B -q dependency:go-offline
+# Use Google's official Maven Central mirror during container build to avoid HTTP 429 rate-limits on shared cloud build IPs
+RUN mkdir -p /root/.m2 && printf '<settings><mirrors><mirror><id>google-maven-central</id><name>GCS Maven Central mirror</name><url>https://maven-central.storage-download.googleapis.com/maven2/</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>\n' > /root/.m2/settings.xml
 
+COPY pom.xml ./
 COPY src ./src
-RUN mvn -B -DskipTests package
+RUN mvn -B -DskipTests -Dmaven.artifact.threads=2 package
 
 # --- Runtime Stage ---
 FROM eclipse-temurin:21-jre
